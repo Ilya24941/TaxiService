@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Text;
 
 namespace TaxiService
@@ -83,10 +84,16 @@ namespace TaxiService
         }
 
      
+        // Питає межі й крок, потім виводить таблицю
         static void ShowCostTable()
         {
             Console.WriteLine("Вартість поїздки залежно від відстані");
-            PrintCostTable(1.0, 15.0, 1.5);
+            double from = ReadDouble("Початок, км (від 0 до 100): ", 0, 100);
+            double to = ReadDouble($"Кінець, км (від {from} до 100): ", from, 100);
+            double step = ReadDouble("Крок, км (від 0,5 до 50): ", 0.5, 50);
+            Console.WriteLine();
+
+            PrintCostTable(from, to, step);
         }
 
         // Табулювання: початок, кінець і крок приходять параметрами
@@ -109,26 +116,65 @@ namespace TaxiService
         }
 
          // Читає додатне ціле в діапазоні 1..max; false — якщо ввід неправильний
-        static bool ReadPositive(string prompt, int max, out int value)
-        {
-            Console.Write(prompt);
-            string text = Console.ReadLine();
-            if (!int.TryParse(text, out value) || value <= 0 || value > max)
-            {
-                Console.WriteLine($"Помилка: потрібне ціле число від 1 до {max}.");
-                return false;
-            }
-            return true;
-        }
+         // Читає ціле число в межах [min; max], питає знову, доки ввід не підійде
+         static int ReadInt(string prompt, int min, int max)
+         {
+             while (true)
+             {
+                 Console.Write(prompt);
+                 string text = Console.ReadLine();
 
+                 int value;
+                 if (!int.TryParse(text, out value))
+                 {
+                     Console.WriteLine("Помилка: це не ціле число. Спробуйте ще раз.");
+                 }
+                 else if (value < min || value > max)
+                 {
+                     Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                 }
+                 else
+                 {
+                     return value;
+                 }
+             }
+         }
+
+         // Читає дробове число в межах [min; max], питає знову, доки ввід не підійде
+         static double ReadDouble(string prompt, double min, double max)
+         {
+             // Приймаємо і крапку, і кому, незалежно від налаштувань Windows
+             string separator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+
+             while (true)
+             {
+                 Console.Write(prompt);
+                 string text = Console.ReadLine();
+                 if (text != null)
+                 {
+                     text = text.Trim().Replace(".", separator).Replace(",", separator);
+                 }
+
+                 double value;
+                 if (!double.TryParse(text, out value) || double.IsNaN(value) || double.IsInfinity(value))
+                 {
+                     Console.WriteLine("Помилка: це не число. Спробуйте ще раз.");
+                 }
+                 else if (value < min || value > max)
+                 {
+                     Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                 }
+                 else
+                 {
+                     return value;
+                 }
+             }
+         }
         // Таблиця на два входи: рядки — водії, стовпці — дні, підсумки по краях
         static void ShowRevenueTable()
         {
-            int rows, cols;
-
-            // Розміри питаємо в користувача; при помилці нічого не малюємо
-            if (!ReadPositive("Кількість водіїв (рядків), до 20: ", 20, out rows)) return;
-            if (!ReadPositive("Кількість днів (стовпців), до 10: ", 10, out cols)) return;
+            int rows = ReadInt("Кількість водіїв (рядків), від 1 до 20: ", 1, 20);
+            int cols = ReadInt("Кількість днів (стовпців), від 1 до 10: ", 1, 10);
 
             // Сума по кожному стовпцю (масив фіксованої довжини)
             int[] colSums = new int[cols];
