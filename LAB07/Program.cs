@@ -70,24 +70,40 @@ namespace TaxiService
         }
 
         // Табулювання: вартість поїздки залежно від відстані
+              // Вартість поїздки вдень: посадка + тариф за км
+        static double CalculateTripCost(double distanceKm, double boarding, double tariff)
+        {
+            return boarding + tariff * distanceKm;
+        }
+
+        // Вартість уночі: денна вартість із коефіцієнтом
+        static double CalculateNightCost(double dayCost, double nightRate)
+        {
+            return dayCost * nightRate;
+        }
+
+     
         static void ShowCostTable()
         {
-            double from = 1.0;      // початок, км
-            double to = 15.0;       // кінець, км
-            double step = 1.5;      // дробовий крок
-            double boarding = 50.0; // вартість посадки, грн
-            double tariff = 18.0;   // тариф за км, грн
-            double nightRate = 1.25; // нічний коефіцієнт
-
             Console.WriteLine("Вартість поїздки залежно від відстані");
+            PrintCostTable(1.0, 15.0, 1.5);
+        }
+
+        // Табулювання: початок, кінець і крок приходять параметрами
+        static void PrintCostTable(double from, double to, double step)
+        {
+            double boarding = 50.0;   
+            double tariff = 18.0;    
+            double nightRate = 1.25; 
+
             Console.WriteLine($"{"Км",8}{"День, грн",14}{"Ніч, грн",14}");
             Console.WriteLine(new string('-', 36));
 
-            // + 1e-9, щоб остання стрічка не загубилася через похибку double
+          
             for (double x = from; x <= to + 1e-9; x += step)
             {
-                double day = boarding + tariff * x;
-                double night = day * nightRate;
+                double day = CalculateTripCost(x, boarding, tariff);
+                double night = CalculateNightCost(day, nightRate);
                 Console.WriteLine($"{x,8:F2}{day,14:F2}{night,14:F2}");
             }
         }
