@@ -171,36 +171,50 @@ namespace TaxiService
              }
          }
         // Таблиця на два входи: рядки — водії, стовпці — дні, підсумки по краях
+             // Виторг водія за день (поки що умовна формула, даних ще немає)
+        static int CalculateRevenue(int driver, int day)
+        {
+            return (driver * 3 + day * 2) * 10;
+        }
+
+        // Питає розміри таблиці, потім виводить її
         static void ShowRevenueTable()
         {
             int rows = ReadInt("Кількість водіїв (рядків), від 1 до 20: ", 1, 20);
             int cols = ReadInt("Кількість днів (стовпців), від 1 до 10: ", 1, 10);
-
-            // Сума по кожному стовпцю (масив фіксованої довжини)
-            int[] colSums = new int[cols];
-            int grandTotal = 0;
-
             Console.WriteLine();
-            Console.WriteLine("Виторг водіїв по днях, грн");
 
-            // Шапка: пропуск на ширину стовпця з назвами водіїв
+            PrintRevenueTable(rows, cols);
+        }
+
+        // Шапка таблиці виторгу
+        static void PrintRevenueHeader(int cols)
+        {
             Console.Write($"{"",10}");
             for (int col = 1; col <= cols; col++)
             {
                 Console.Write($"{"День " + col,8}");
             }
             Console.WriteLine($"{"Разом",10}");
+        }
 
-            // Таблиця: зовнішній цикл — рядки, внутрішній — стовпці
+        // Таблиця на два входи: рядки — водії, стовпці — дні, підсумки по краях
+        static void PrintRevenueTable(int rows, int cols)
+        {
+            int[] colSums = new int[cols];  // суми по стовпцях
+            int grandTotal = 0;
+
+            Console.WriteLine("Виторг водіїв по днях, грн");
+            PrintRevenueHeader(cols);
+
             for (int row = 1; row <= rows; row++)
             {
                 Console.Write($"{"Водій " + row,-10}");
-                int rowSum = 0; // обнуляємо для кожного нового рядка
+                int rowSum = 0;  // обнуляємо для кожного нового рядка
 
                 for (int col = 1; col <= cols; col++)
                 {
-                    // Даних ще немає, тому значення — умовна формула
-                    int value = (row * 3 + col * 2) * 10;
+                    int value = CalculateRevenue(row, col);
                     Console.Write($"{value,8}");
                     rowSum += value;
                     colSums[col - 1] += value;
@@ -210,7 +224,7 @@ namespace TaxiService
                 grandTotal += rowSum;
             }
 
-            // Рядок підсумків — тієї самої ширини, що й таблиця
+            // Рядок підсумків тієї самої ширини, що й таблиця
             Console.Write($"{"Разом",-10}");
             for (int col = 0; col < cols; col++)
             {
