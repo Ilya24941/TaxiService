@@ -28,6 +28,10 @@
                         case "3": ShowRevenueTable(); Pause(); break;
                         case "4": AddValue(values, ref count, ReadDouble("Вартість поїздки, грн (від 0 до 10000): ", 0, 10000), Capacity); Pause(); break;
                         case "5": PrintValues(values, count); Pause(); break;
+                        case "6":
+                            RemoveAt(values, ref count, ReadInt("Номер для видалення: ", 1, Capacity) - 1);
+                            Pause();
+                            break;
                         case "7": ShowStatistics(values, count); Pause(); break;
                         case "8": ShowPassingDemo(); Pause(); break;
                         case "0": running = false; Console.WriteLine("До побачення."); break;
@@ -48,6 +52,7 @@
                 Console.WriteLine("3 — виторг водіїв по днях");
                 Console.WriteLine("4 — додати вартість поїздки");
                 Console.WriteLine("5 — показати всі значення");
+                Console.WriteLine("6 — видалити за номером");
                 Console.WriteLine("7 — статистика");
                 Console.WriteLine("8 — дослід: значимі й посилальні типи");
                 Console.WriteLine("0 — вихід");
@@ -370,6 +375,25 @@
                     Console.WriteLine();
                     Console.WriteLine("int передався копією, тому price не змінився.");
                     Console.WriteLine("Масив передався за посиланням, тому prices[0] змінився.");
+                }
+                // Видаляє елемент за індексом (з 0): зсуває хвіст ліворуч.
+                // Масив без ref (посилальний), лічильник з ref, бо зменшується
+                static void RemoveAt(double[] values, ref int count, int index)
+                {
+                    if (index < 0 || index >= count)
+                    {
+                        Console.WriteLine("Помилка: немає запису з таким номером.");
+                        return;
+                    }
+
+                    for (int i = index; i < count - 1; i++)
+                    {
+                        values[i] = values[i + 1];
+                    }
+
+                    count--;
+                    values[count] = 0; // очищаємо звільнену клітинку
+                    Console.WriteLine("Запис видалено.");
                 }
         }
     }
