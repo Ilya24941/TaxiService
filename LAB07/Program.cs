@@ -1,236 +1,281 @@
-﻿using System;
-using System.Globalization;
-using System.Text;
+﻿    using System;
+    using System.Globalization;
+    using System.Text;
 
-namespace TaxiService
-{
-    internal class Program
+    namespace TaxiService
     {
-        static void Main(string[] args)
+        internal class Program
         {
-            Console.OutputEncoding = Encoding.UTF8;
-
-            bool running = true;
-            while (running)
+            static void Main(string[] args)
             {
-                ShowMenu();
-                string choice = Console.ReadLine();
+                Console.OutputEncoding = Encoding.UTF8;
+                
+                const int Capacity = 100;
+                double[] values = new double[Capacity]; 
+                int count = 0;                           
+
+                bool running = true;
+                while (running)
+                {
+                    ShowMenu();
+                    string choice = Console.ReadLine();
+                    Console.WriteLine();
+
+                    switch (choice)
+                    {
+                        case "1": ShowAbout(); Pause(); break;
+                        case "2": ShowCostTable(); Pause(); break;
+                        case "3": ShowRevenueTable(); Pause(); break;
+                        case "4": AddValue(values, ref count, ReadDouble("Вартість поїздки, грн (від 0 до 10000): ", 0, 10000), Capacity); Pause(); break;
+                        case "5": PrintValues(values, count); Pause(); break;
+                        case "0": running = false; Console.WriteLine("До побачення."); break;
+                        default:
+                            Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
+                            Pause();
+                            break;
+                    }
+                }
+            }
+
+            // Виводить головне меню
+            static void ShowMenu()
+            {
+                Console.WriteLine("=== Служба таксі ===");
+                Console.WriteLine("1 — довідка про програму");
+                Console.WriteLine("2 — вартість поїздки залежно від відстані");
+                Console.WriteLine("3 — виторг водіїв по днях");
+                Console.WriteLine("4 — додати вартість поїздки");
+                Console.WriteLine("5 — показати всі значення");
+                Console.WriteLine("0 — вихід");
+                Console.Write("Ваш вибір: ");
+            }
+
+            // Пауза й очищення екрана після кожної дії
+            static void Pause()
+            {
+                Console.WriteLine("\nНатисніть будь-яку клавішу...");
+                Console.ReadKey(true);
+                Console.Clear();
+            }
+
+            // Довідка: тема, сутність, поля з типами
+            static void ShowAbout()
+            {
+                Console.WriteLine("Тема: Служба таксі (№13).");
+                Console.WriteLine("Головна сутність: Поїздка. Полів: 8.");
+                Console.WriteLine("Довідник: Спосіб оплати.");
+                Console.WriteLine();
+                Console.WriteLine("Поля сутності «Поїздка»:");
+                Console.WriteLine("  int      — номер (призначає програма)");
+                Console.WriteLine("  string   — водій");
+                Console.WriteLine("  DateTime — дата й час");
+                Console.WriteLine("  string   — адреса подачі");
+                Console.WriteLine("  string   — адреса призначення");
+                Console.WriteLine("  double   — відстань, км");
+                Console.WriteLine("  double   — тариф за км");
+                Console.WriteLine("  int      — код способу оплати (з довідника)");
+                Console.WriteLine();
+                Console.WriteLine("Підсумкова величина: виторг по кожному водію за зміну.");
+            }
+
+            // Табулювання: вартість поїздки залежно від відстані
+                  // Вартість поїздки вдень: посадка + тариф за км
+            static double CalculateTripCost(double distanceKm, double boarding, double tariff)
+            {
+                return boarding + tariff * distanceKm;
+            }
+
+            // Вартість уночі: денна вартість із коефіцієнтом
+            static double CalculateNightCost(double dayCost, double nightRate)
+            {
+                return dayCost * nightRate;
+            }
+
+         
+            // Питає межі й крок, потім виводить таблицю
+            static void ShowCostTable()
+            {
+                Console.WriteLine("Вартість поїздки залежно від відстані");
+                double from = ReadDouble("Початок, км (від 0 до 100): ", 0, 100);
+                double to = ReadDouble($"Кінець, км (від {from} до 100): ", from, 100);
+                double step = ReadDouble("Крок, км (від 0,5 до 50): ", 0.5, 50);
                 Console.WriteLine();
 
-                switch (choice)
+                PrintCostTable(from, to, step);
+            }
+
+            // Табулювання: початок, кінець і крок приходять параметрами
+            static void PrintCostTable(double from, double to, double step)
+            {
+                double boarding = 50.0;   
+                double tariff = 18.0;    
+                double nightRate = 1.25; 
+
+                Console.WriteLine($"{"Км",8}{"День, грн",14}{"Ніч, грн",14}");
+                Console.WriteLine(new string('-', 36));
+
+              
+                for (double x = from; x <= to + 1e-9; x += step)
                 {
-                    case "1": ShowAbout(); Pause(); break;
-                    case "2": ShowCostTable(); Pause(); break;
-                    case "3": ShowRevenueTable(); Pause(); break;
-                    case "0": running = false; Console.WriteLine("До побачення."); break;
-                    default:
-                        Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
-                        Pause();
-                        break;
+                    double day = CalculateTripCost(x, boarding, tariff);
+                    double night = CalculateNightCost(day, nightRate);
+                    Console.WriteLine($"{x,8:F2}{day,14:F2}{night,14:F2}");
                 }
             }
-        }
 
-        // Виводить головне меню
-        static void ShowMenu()
-        {
-            Console.WriteLine("=== Служба таксі ===");
-            Console.WriteLine("1 — довідка про програму");
-            Console.WriteLine("2 — вартість поїздки залежно від відстані");
-            Console.WriteLine("3 — виторг водіїв по днях");
-            Console.WriteLine("0 — вихід");
-            Console.Write("Ваш вибір: ");
-        }
-
-        // Пауза й очищення екрана після кожної дії
-        static void Pause()
-        {
-            Console.WriteLine("\nНатисніть будь-яку клавішу...");
-            Console.ReadKey(true);
-            Console.Clear();
-        }
-
-        // Довідка: тема, сутність, поля з типами
-        static void ShowAbout()
-        {
-            Console.WriteLine("Тема: Служба таксі (№13).");
-            Console.WriteLine("Головна сутність: Поїздка. Полів: 8.");
-            Console.WriteLine("Довідник: Спосіб оплати.");
-            Console.WriteLine();
-            Console.WriteLine("Поля сутності «Поїздка»:");
-            Console.WriteLine("  int      — номер (призначає програма)");
-            Console.WriteLine("  string   — водій");
-            Console.WriteLine("  DateTime — дата й час");
-            Console.WriteLine("  string   — адреса подачі");
-            Console.WriteLine("  string   — адреса призначення");
-            Console.WriteLine("  double   — відстань, км");
-            Console.WriteLine("  double   — тариф за км");
-            Console.WriteLine("  int      — код способу оплати (з довідника)");
-            Console.WriteLine();
-            Console.WriteLine("Підсумкова величина: виторг по кожному водію за зміну.");
-        }
-
-        // Табулювання: вартість поїздки залежно від відстані
-              // Вартість поїздки вдень: посадка + тариф за км
-        static double CalculateTripCost(double distanceKm, double boarding, double tariff)
-        {
-            return boarding + tariff * distanceKm;
-        }
-
-        // Вартість уночі: денна вартість із коефіцієнтом
-        static double CalculateNightCost(double dayCost, double nightRate)
-        {
-            return dayCost * nightRate;
-        }
-
-     
-        // Питає межі й крок, потім виводить таблицю
-        static void ShowCostTable()
-        {
-            Console.WriteLine("Вартість поїздки залежно від відстані");
-            double from = ReadDouble("Початок, км (від 0 до 100): ", 0, 100);
-            double to = ReadDouble($"Кінець, км (від {from} до 100): ", from, 100);
-            double step = ReadDouble("Крок, км (від 0,5 до 50): ", 0.5, 50);
-            Console.WriteLine();
-
-            PrintCostTable(from, to, step);
-        }
-
-        // Табулювання: початок, кінець і крок приходять параметрами
-        static void PrintCostTable(double from, double to, double step)
-        {
-            double boarding = 50.0;   
-            double tariff = 18.0;    
-            double nightRate = 1.25; 
-
-            Console.WriteLine($"{"Км",8}{"День, грн",14}{"Ніч, грн",14}");
-            Console.WriteLine(new string('-', 36));
-
-          
-            for (double x = from; x <= to + 1e-9; x += step)
-            {
-                double day = CalculateTripCost(x, boarding, tariff);
-                double night = CalculateNightCost(day, nightRate);
-                Console.WriteLine($"{x,8:F2}{day,14:F2}{night,14:F2}");
-            }
-        }
-
-         // Читає додатне ціле в діапазоні 1..max; false — якщо ввід неправильний
-         // Читає ціле число в межах [min; max], питає знову, доки ввід не підійде
-         static int ReadInt(string prompt, int min, int max)
-         {
-             while (true)
+             // Читає додатне ціле в діапазоні 1..max; false — якщо ввід неправильний
+             // Читає ціле число в межах [min; max], питає знову, доки ввід не підійде
+             static int ReadInt(string prompt, int min, int max)
              {
-                 Console.Write(prompt);
-                 string text = Console.ReadLine();
+                 while (true)
+                 {
+                     Console.Write(prompt);
+                     string text = Console.ReadLine();
 
-                 int value;
-                 if (!int.TryParse(text, out value))
-                 {
-                     Console.WriteLine("Помилка: це не ціле число. Спробуйте ще раз.");
-                 }
-                 else if (value < min || value > max)
-                 {
-                     Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
-                 }
-                 else
-                 {
-                     return value;
+                     int value;
+                     if (!int.TryParse(text, out value))
+                     {
+                         Console.WriteLine("Помилка: це не ціле число. Спробуйте ще раз.");
+                     }
+                     else if (value < min || value > max)
+                     {
+                         Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                     }
+                     else
+                     {
+                         return value;
+                     }
                  }
              }
-         }
 
-         // Читає дробове число в межах [min; max], питає знову, доки ввід не підійде
-         static double ReadDouble(string prompt, double min, double max)
-         {
-             // Приймаємо і крапку, і кому, незалежно від налаштувань Windows
-             string separator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
-
-             while (true)
+             // Читає дробове число в межах [min; max], питає знову, доки ввід не підійде
+             static double ReadDouble(string prompt, double min, double max)
              {
-                 Console.Write(prompt);
-                 string text = Console.ReadLine();
-                 if (text != null)
-                 {
-                     text = text.Trim().Replace(".", separator).Replace(",", separator);
-                 }
+                 // Приймаємо і крапку, і кому, незалежно від налаштувань Windows
+                 string separator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
 
-                 double value;
-                 if (!double.TryParse(text, out value) || double.IsNaN(value) || double.IsInfinity(value))
+                 while (true)
                  {
-                     Console.WriteLine("Помилка: це не число. Спробуйте ще раз.");
-                 }
-                 else if (value < min || value > max)
-                 {
-                     Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
-                 }
-                 else
-                 {
-                     return value;
+                     Console.Write(prompt);
+                     string text = Console.ReadLine();
+                     if (text != null)
+                     {
+                         text = text.Trim().Replace(".", separator).Replace(",", separator);
+                     }
+
+                     double value;
+                     if (!double.TryParse(text, out value) || double.IsNaN(value) || double.IsInfinity(value))
+                     {
+                         Console.WriteLine("Помилка: це не число. Спробуйте ще раз.");
+                     }
+                     else if (value < min || value > max)
+                     {
+                         Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                     }
+                     else
+                     {
+                         return value;
+                     }
                  }
              }
-         }
-        // Таблиця на два входи: рядки — водії, стовпці — дні, підсумки по краях
-             // Виторг водія за день (поки що умовна формула, даних ще немає)
-        static int CalculateRevenue(int driver, int day)
-        {
-            return (driver * 3 + day * 2) * 10;
-        }
-
-        // Питає розміри таблиці, потім виводить її
-        static void ShowRevenueTable()
-        {
-            int rows = ReadInt("Кількість водіїв (рядків), від 1 до 20: ", 1, 20);
-            int cols = ReadInt("Кількість днів (стовпців), від 1 до 10: ", 1, 10);
-            Console.WriteLine();
-
-            PrintRevenueTable(rows, cols);
-        }
-
-        // Шапка таблиці виторгу
-        static void PrintRevenueHeader(int cols)
-        {
-            Console.Write($"{"",10}");
-            for (int col = 1; col <= cols; col++)
+            // Таблиця на два входи: рядки — водії, стовпці — дні, підсумки по краях
+                 // Виторг водія за день (поки що умовна формула, даних ще немає)
+            static int CalculateRevenue(int driver, int day)
             {
-                Console.Write($"{"День " + col,8}");
+                return (driver * 3 + day * 2) * 10;
             }
-            Console.WriteLine($"{"Разом",10}");
-        }
 
-        // Таблиця на два входи: рядки — водії, стовпці — дні, підсумки по краях
-        static void PrintRevenueTable(int rows, int cols)
-        {
-            int[] colSums = new int[cols];  // суми по стовпцях
-            int grandTotal = 0;
-
-            Console.WriteLine("Виторг водіїв по днях, грн");
-            PrintRevenueHeader(cols);
-
-            for (int row = 1; row <= rows; row++)
+            // Питає розміри таблиці, потім виводить її
+            static void ShowRevenueTable()
             {
-                Console.Write($"{"Водій " + row,-10}");
-                int rowSum = 0;  // обнуляємо для кожного нового рядка
+                int rows = ReadInt("Кількість водіїв (рядків), від 1 до 20: ", 1, 20);
+                int cols = ReadInt("Кількість днів (стовпців), від 1 до 10: ", 1, 10);
+                Console.WriteLine();
 
+                PrintRevenueTable(rows, cols);
+            }
+
+            // Шапка таблиці виторгу
+            static void PrintRevenueHeader(int cols)
+            {
+                Console.Write($"{"",10}");
                 for (int col = 1; col <= cols; col++)
                 {
-                    int value = CalculateRevenue(row, col);
-                    Console.Write($"{value,8}");
-                    rowSum += value;
-                    colSums[col - 1] += value;
+                    Console.Write($"{"День " + col,8}");
+                }
+                Console.WriteLine($"{"Разом",10}");
+            }
+
+            // Таблиця на два входи: рядки — водії, стовпці — дні, підсумки по краях
+            static void PrintRevenueTable(int rows, int cols)
+            {
+                int[] colSums = new int[cols]; // суми по стовпцях
+                int grandTotal = 0;
+
+                Console.WriteLine("Виторг водіїв по днях, грн");
+                PrintRevenueHeader(cols);
+
+                for (int row = 1; row <= rows; row++)
+                {
+                    Console.Write($"{"Водій " + row,-10}");
+                    int rowSum = 0; // обнуляємо для кожного нового рядка
+
+                    for (int col = 1; col <= cols; col++)
+                    {
+                        int value = CalculateRevenue(row, col);
+                        Console.Write($"{value,8}");
+                        rowSum += value;
+                        colSums[col - 1] += value;
+                    }
+
+                    Console.WriteLine($"{rowSum,10}");
+                    grandTotal += rowSum;
                 }
 
-                Console.WriteLine($"{rowSum,10}");
-                grandTotal += rowSum;
+                // Рядок підсумків тієї самої ширини, що й таблиця
+                Console.Write($"{"Разом",-10}");
+                for (int col = 0; col < cols; col++)
+                {
+                    Console.Write($"{colSums[col],8}");
+                }
+
+                Console.WriteLine($"{grandTotal,10}");
             }
 
-            // Рядок підсумків тієї самої ширини, що й таблиця
-            Console.Write($"{"Разом",-10}");
-            for (int col = 0; col < cols; col++)
-            {
-                Console.Write($"{colSums[col],8}");
-            }
-            Console.WriteLine($"{grandTotal,10}");
+            // ===================== Робота з масивом (лаба 9) =====================
+
+                // Додає значення в масив. Масив іде без ref (він посилальний),
+                // а лічильник — з ref, щоб зміна була видна в Main
+                static void AddValue(double[] values, ref int count, double newValue, int capacity)
+                {
+                    if (count == capacity)
+                    {
+                        Console.WriteLine("Місця більше немає.");
+                        return;
+                    }
+
+                    values[count] = newValue;
+                    count++;
+                    Console.WriteLine("Додано.");
+                }
+
+                // Виводить значення таблицею з номерами; масив тільки читається
+                static void PrintValues(double[] values, int count)
+                {
+                    if (count == 0)
+                    {
+                        Console.WriteLine("Масив порожній.");
+                        return;
+                    }
+
+                    Console.WriteLine($"{"№",4}{"Вартість, грн",16}");
+                    Console.WriteLine(new string('-', 20));
+                    for (int i = 0; i < count; i++)
+                    {
+                        Console.WriteLine($"{i + 1,4}{values[i],16:F2}");
+                    }
+                    Console.WriteLine($"Записів: {count}");
+                }   
+            
         }
     }
-}
