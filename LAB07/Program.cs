@@ -29,6 +29,7 @@
                         case "4": AddValue(values, ref count, ReadDouble("Вартість поїздки, грн (від 0 до 10000): ", 0, 10000), Capacity); Pause(); break;
                         case "5": PrintValues(values, count); Pause(); break;
                         case "7": ShowStatistics(values, count); Pause(); break;
+                        case "8": ShowPassingDemo(); Pause(); break;
                         case "0": running = false; Console.WriteLine("До побачення."); break;
                         default:
                             Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -48,6 +49,7 @@
                 Console.WriteLine("4 — додати вартість поїздки");
                 Console.WriteLine("5 — показати всі значення");
                 Console.WriteLine("7 — статистика");
+                Console.WriteLine("8 — дослід: значимі й посилальні типи");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
             }
@@ -334,6 +336,40 @@
                     {
                         Console.WriteLine($"Найдорожча поїздка: №{number}, {max:F2} грн");
                     }
+                }
+                // ===================== Дослід: значиме проти посилального =====================
+
+                // Змінює копію: у Main нічого не зміниться
+                static void TryChangeInt(int value)
+                {
+                    value = value + 100;
+                }
+
+                // Змінює елемент того самого масиву: зміна буде видна в Main
+                static void ChangeFirstElement(double[] array)
+                {
+                    array[0] = array[0] + 100;
+                }
+
+                // Показує різницю до й після виклику обох методів
+                static void ShowPassingDemo()
+                {
+                    int price = 50;
+                    double[] prices = { 50, 70, 90 };
+
+                    Console.WriteLine("До виклику:");
+                    Console.WriteLine($"  int price = {price}");
+                    Console.WriteLine($"  prices[0] = {prices[0]}");
+
+                    TryChangeInt(price);
+                    ChangeFirstElement(prices);
+
+                    Console.WriteLine("Після виклику:");
+                    Console.WriteLine($"  int price = {price}");
+                    Console.WriteLine($"  prices[0] = {prices[0]}");
+                    Console.WriteLine();
+                    Console.WriteLine("int передався копією, тому price не змінився.");
+                    Console.WriteLine("Масив передався за посиланням, тому prices[0] змінився.");
                 }
         }
     }
