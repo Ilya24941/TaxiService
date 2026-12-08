@@ -28,6 +28,7 @@
                         case "3": ShowRevenueTable(); Pause(); break;
                         case "4": AddValue(values, ref count, ReadDouble("Вартість поїздки, грн (від 0 до 10000): ", 0, 10000), Capacity); Pause(); break;
                         case "5": PrintValues(values, count); Pause(); break;
+                        case "7": ShowStatistics(values, count); Pause(); break;
                         case "0": running = false; Console.WriteLine("До побачення."); break;
                         default:
                             Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -46,6 +47,7 @@
                 Console.WriteLine("3 — виторг водіїв по днях");
                 Console.WriteLine("4 — додати вартість поїздки");
                 Console.WriteLine("5 — показати всі значення");
+                Console.WriteLine("7 — статистика");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
             }
@@ -276,6 +278,62 @@
                     }
                     Console.WriteLine($"Записів: {count}");
                 }   
-            
+                // Повертає через out найбільше значення та його номер (з 1).
+                // Результат bool: false, якщо набір порожній
+                static bool FindMax(double[] values, int count, out double max, out int number)
+                {
+                    max = 0;
+                    number = 0;
+
+                    if (count == 0)
+                    {
+                        return false;
+                    }
+
+                    max = values[0];
+                    number = 1;
+                    for (int i = 1; i < count; i++)
+                    {
+                        if (values[i] > max)
+                        {
+                            max = values[i];
+                            number = i + 1;
+                        }
+                    }
+                    return true;
+                }
+
+                // Повертає через out суму та середнє
+                static void Statistics(double[] values, int count, out double sum, out double average)
+                {
+                    sum = 0;
+                    for (int i = 0; i < count; i++)
+                    {
+                        sum += values[i];
+                    }
+
+                    // без перевірки count > 0 порожній набір дав би NaN
+                    average = count > 0 ? sum / count : 0;
+                }
+
+                // Виводить статистику; порожній набір обробляється окремо
+                static void ShowStatistics(double[] values, int count)
+                {
+                    if (count == 0)
+                    {
+                        Console.WriteLine("Масив порожній, статистики немає.");
+                        return;
+                    }
+
+                    Statistics(values, count, out double sum, out double average);
+                    Console.WriteLine($"Записів: {count}");
+                    Console.WriteLine($"Сума: {sum:F2} грн");
+                    Console.WriteLine($"Середня вартість: {average:F2} грн");
+
+                    if (FindMax(values, count, out double max, out int number))
+                    {
+                        Console.WriteLine($"Найдорожча поїздка: №{number}, {max:F2} грн");
+                    }
+                }
         }
     }
