@@ -12,7 +12,21 @@
                 
                 const int Capacity = 100;
                 double[] values = new double[Capacity]; 
-                int count = 0;                           
+                       
+                          int count = 0;
+          
+                          // Поїздки: паралельні масиви, одна поїздка = один індекс у всіх
+                          const int TripCapacity = 100;
+                          int[] tripIds = new int[TripCapacity];
+                          string[] drivers = new string[TripCapacity];
+                          DateTime[] tripTimes = new DateTime[TripCapacity]; 
+                          string[] pickups = new string[TripCapacity];
+                          string[] destinations = new string[TripCapacity];
+                          double[] distances = new double[TripCapacity];
+                          double[] tariffs = new double[TripCapacity];
+                          int[] paymentCodes = new int[TripCapacity];
+                          int tripCount = 0;   // скільки поїздок зберігається
+                          int nextTripId = 1;  // наступний номер поїздки                   
 
                 bool running = true;
                 while (running)
@@ -34,6 +48,11 @@
                             break;
                         case "7": ShowStatistics(values, count); Pause(); break;
                         case "8": ShowPassingDemo(); Pause(); break;
+                        case "10":
+                            AddTrip(tripIds, drivers, tripTimes, pickups, destinations, distances, tariffs, paymentCodes,
+                                ref tripCount, ref nextTripId, TripCapacity);
+                            Pause();
+                            break;
                         case "0": running = false; Console.WriteLine("До побачення."); break;
                         default:
                             Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -55,6 +74,7 @@
                 Console.WriteLine("6 — видалити за номером");
                 Console.WriteLine("7 — статистика");
                 Console.WriteLine("8 — дослід: значимі й посилальні типи");
+                Console.WriteLine("10 — додати поїздку");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
             }
@@ -368,7 +388,7 @@
 
                     TryChangeInt(price);
                     ChangeFirstElement(prices);
-
+    
                     Console.WriteLine("Після виклику:");
                     Console.WriteLine($"  int price = {price}");
                     Console.WriteLine($"  prices[0] = {prices[0]}");
@@ -395,5 +415,86 @@
                     values[count] = 0; // очищаємо звільнену клітинку
                     Console.WriteLine("Запис видалено.");
                 }
+                        // ===================== Поїздки (лаба 10) =====================
+
+        // Читає непорожній рядок (після Trim)
+        static string ReadText(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Console.ReadLine();
+                if (text != null && text.Trim().Length > 0)
+                {
+                    return text.Trim();
+                }
+                Console.WriteLine("Помилка: рядок не може бути порожнім.");
+            }
         }
+
+        // Читає дату й час у форматі дд.мм.рррр гг:хх
+        static DateTime ReadDateTime(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Console.ReadLine();
+                if (DateTime.TryParseExact(text?.Trim(), "dd.MM.yyyy HH:mm",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime result))
+                {
+                    return result;
+                }
+                Console.WriteLine("Помилка: потрібен формат дд.мм.рррр гг:хх, наприклад 15.12.2026 14:30.");
+            }
+        }
+
+        // Єдине місце, де заповнюються ВСІ масиви: щоб індекси не розсинхронізувалися
+        static void SaveTrip(int[] ids, string[] drivers, DateTime[] times, string[] pickups,
+                             string[] destinations, double[] distances, double[] tariffs, int[] paymentCodes,
+                             ref int count, ref int nextId,
+                             string driver, DateTime time, string pickup, string destination,
+                             double distance, double tariff, int paymentCode)
+        {
+            ids[count] = nextId;
+            drivers[count] = driver;
+            times[count] = time;
+            pickups[count] = pickup;
+            destinations[count] = destination;
+            distances[count] = distance;
+            tariffs[count] = tariff;
+            paymentCodes[count] = paymentCode;
+
+            count++;   // лічильники збільшуємо ПІСЛЯ присвоєнь
+            nextId++;
+        }
+
+        // Збирає поля з перевіркою й додає поїздку; номер призначає програма
+        static void AddTrip(int[] ids, string[] drivers, DateTime[] times, string[] pickups,
+                            string[] destinations, double[] distances, double[] tariffs, int[] paymentCodes,
+                            ref int count, ref int nextId, int capacity)
+        {
+            // перевірка на заповненість — ДО введення
+            if (count == capacity)
+            {
+                Console.WriteLine("Сховище заповнене, додати поїздку неможливо.");
+                return;
+            }
+
+            // спершу збираємо все в локальні змінні, і лише потім пишемо в масиви
+            string driver = ReadText("Водій: ");
+            DateTime time = ReadDateTime("Дата й час (дд.мм.рррр гг:хх): ");
+            string pickup = ReadText("Адреса подачі: ");
+            string destination = ReadText("Адреса призначення: ");
+            double distance = ReadDouble("Відстань, км (від 0,1 до 1000): ", 0.1, 1000);
+            double tariff = ReadDouble("Тариф за км, грн (від 1 до 500): ", 1, 500);
+            int paymentCode = ReadInt("Код способу оплати (1–3): ", 1, 3);
+
+            SaveTrip(ids, drivers, times, pickups, destinations, distances, tariffs, paymentCodes,
+                     ref count, ref nextId, driver, time, pickup, destination, distance, tariff, paymentCode);
+
+            // count уже збільшено, тому останній запис — count - 1
+            Console.WriteLine($"Додано поїздку №{ids[count - 1]}.");
+        }
+        }
+        
     }
