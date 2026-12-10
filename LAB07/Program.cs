@@ -48,6 +48,10 @@
                             break;
                         case "7": ShowStatistics(values, count); Pause(); break;
                         case "8": ShowPassingDemo(); Pause(); break;
+                        case "9":
+                            PrintTrips(tripIds, drivers, tripTimes, pickups, destinations, distances, tariffs, paymentCodes, tripCount);
+                            Pause();
+                            break;
                         case "10":
                             AddTrip(tripIds, drivers, tripTimes, pickups, destinations, distances, tariffs, paymentCodes,
                                 ref tripCount, ref nextTripId, TripCapacity);
@@ -74,6 +78,7 @@
                 Console.WriteLine("6 — видалити за номером");
                 Console.WriteLine("7 — статистика");
                 Console.WriteLine("8 — дослід: значимі й посилальні типи");
+                Console.WriteLine("9 — показати всі поїздки");
                 Console.WriteLine("10 — додати поїздку");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
@@ -494,6 +499,29 @@
 
             // count уже збільшено, тому останній запис — count - 1
             Console.WriteLine($"Додано поїздку №{ids[count - 1]}.");
+        }
+        // Виводить усі поїздки таблицею; масиви лише читаються
+        static void PrintTrips(int[] ids, string[] drivers, DateTime[] times, string[] pickups,
+            string[] destinations, double[] distances, double[] tariffs,
+            int[] paymentCodes, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Поїздок поки немає.");
+                return;
+            }
+
+            Console.WriteLine($"{"№",4}{"Водій",-14}{"Дата й час",-18}{"Подача",-20}{"Призначення",-20}{"Км",8}{"Тариф",8}{"Оплата",8}");
+            Console.WriteLine(new string('-', 100));
+
+            // перебираємо до count, а не до ids.Length
+            for (int i = 0; i < count; i++)
+            {
+                string when = times[i].ToString("dd.MM.yyyy HH:mm");
+                Console.WriteLine($"{ids[i],4}{drivers[i],-14}{when,-18}{pickups[i],-20}{destinations[i],-20}{distances[i],8:F1}{tariffs[i],8:F2}{paymentCodes[i],8}");
+            }
+
+            Console.WriteLine($"\nЗаписів: {count}.");
         }
         }
         
