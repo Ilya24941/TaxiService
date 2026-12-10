@@ -52,6 +52,11 @@
                             PrintTrips(tripIds, drivers, tripTimes, pickups, destinations, distances, tariffs, paymentCodes, tripCount);
                             Pause();
                             break;
+                        case "11":
+                            SeedTrips(tripIds, drivers, tripTimes, pickups, destinations, distances, tariffs, paymentCodes,
+                                ref tripCount, ref nextTripId, TripCapacity);
+                            Pause();
+                            break;
                         case "10":
                             AddTrip(tripIds, drivers, tripTimes, pickups, destinations, distances, tariffs, paymentCodes,
                                 ref tripCount, ref nextTripId, TripCapacity);
@@ -80,6 +85,7 @@
                 Console.WriteLine("8 — дослід: значимі й посилальні типи");
                 Console.WriteLine("9 — показати всі поїздки");
                 Console.WriteLine("10 — додати поїздку");
+                Console.WriteLine("11 — заповнити тестовими поїздками");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
             }
@@ -522,6 +528,34 @@
             }
 
             Console.WriteLine($"\nЗаписів: {count}.");
+        }
+                // Додає 6 готових поїздок без запитань; усе записується через SaveTrip
+        static void SeedTrips(int[] ids, string[] drivers, DateTime[] times, string[] pickups,
+                              string[] destinations, double[] distances, double[] tariffs, int[] paymentCodes,
+                              ref int count, ref int nextId, int capacity)
+        {
+            const int SeedCount = 6;
+
+            if (count + SeedCount > capacity)
+            {
+                Console.WriteLine("Не вистачає місця для тестових даних.");
+                return;
+            }
+
+            SaveTrip(ids, drivers, times, pickups, destinations, distances, tariffs, paymentCodes, ref count, ref nextId,
+                     "Іваненко", new DateTime(2026, 12, 10, 8, 15, 0), "вул. Корзо 5", "вул. Загорська 12", 7.5, 18, 1);
+            SaveTrip(ids, drivers, times, pickups, destinations, distances, tariffs, paymentCodes, ref count, ref nextId,
+                     "Петренко", new DateTime(2026, 12, 10, 9, 40, 0), "пл. Театральна", "вокзал", 4.2, 20, 2);
+            SaveTrip(ids, drivers, times, pickups, destinations, distances, tariffs, paymentCodes, ref count, ref nextId,
+                     "Іваненко", new DateTime(2026, 12, 10, 11, 5, 0), "вул. Минайська 3", "аеропорт", 12.8, 18, 1);
+            SaveTrip(ids, drivers, times, pickups, destinations, distances, tariffs, paymentCodes, ref count, ref nextId,
+                     "Ковальчук", new DateTime(2026, 12, 10, 13, 30, 0), "вул. Капушанська", "пл. Народна", 3.1, 22, 3);
+            SaveTrip(ids, drivers, times, pickups, destinations, distances, tariffs, paymentCodes, ref count, ref nextId,
+                     "Петренко", new DateTime(2026, 12, 10, 15, 20, 0), "вокзал", "вул. Собранецька 7", 5.6, 20, 1);
+            SaveTrip(ids, drivers, times, pickups, destinations, distances, tariffs, paymentCodes, ref count, ref nextId,
+                     "Іваненко", new DateTime(2026, 12, 10, 18, 45, 0), "аеропорт", "вул. Корзо 5", 12.5, 25, 2);
+
+            Console.WriteLine($"Додано {SeedCount} тестових поїздок.");
         }
         }
         
